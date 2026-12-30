@@ -1,0 +1,18 @@
+id,date,segment,grade_or_level,role,school_type,copies_npr_yr,textbooks_npr_yr,pens_stationery_npr_yr,total_npr_yr,replaceable_without_school_approval_npr,pay_timing,book_source,digital_workaround,classroom_rule_decider,homework_check_method,mentioned_env_unprompted,tested_10min_live,completed_10min,stylus_or_palm_issues,switched_to_paper_or_finger,asked_to_keep_or_pay_deposit,exact_quote,kill_continue_pass,notes
+S01,,public_k10,,student_or_parent,public,,,,,,,,,,no,no,,,,,no,,no,"Sample row — overwrite with real 2026 data"
+S02,,public_k10,,student_or_parent,public,,,,,,,,,,no,no,,,,,no,,no,
+S03,,public_k10,,student_or_parent,public,,,,,,,,,,no,no,,,,,no,,no,
+S04,,public_k10,,student_or_parent,public,,,,,,,,,,no,no,,,,,no,,no,
+S05,,public_k10,,student_or_parent,public,,,,,,,,,,no,no,,,,,no,,no,
+S06,,private_k10,,student_or_parent,private,,,,,,,,,,no,no,,,,,no,,no,
+S07,,private_k10,,student_or_parent,private,,,,,,,,,,no,no,,,,,no,,no,
+S08,,private_k10,,student_or_parent,private,,,,,,,,,,no,no,,,,,no,,no,
+S09,,private_k10,,student_or_parent,private,,,,,,,,,,no,no,,,,,no,,no,
+S10,,private_k10,,student_or_parent,private,,,,,,,,,,no,no,,,,,no,,no,
+S11,,plus2_college_exam,,student_or_parent,college_or_tuition,,,,,,,,,,no,no,,,,,no,,no,
+S12,,plus2_college_exam,,student_or_parent,college_or_tuition,,,,,,,,,,no,no,,,,,no,,no,
+S13,,plus2_college_exam,,student_or_parent,college_or_tuition,,,,,,,,,,no,no,,,,,no,,no,
+S14,,plus2_college_exam,,student_or_parent,college_or_tuition,,,,,,,,,,no,no,,,,,no,,no,
+S15,,plus2_college_exam,,student_or_parent,college_or_tuition,,,,,,,,,,no,no,,,,,no,,no,
+P01,,principal,,principal,school,,,,,,,,,,no,no,,,,,no,,no,"Ask about teacher grading, publisher deals, pilot requirements"
+P02,,principal,,principal,school,,,,,,,,,,no,no,,,,,no,,no,"Ask about teacher grading, publisher deals, pilot requirements"

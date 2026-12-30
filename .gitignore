@@ -1,0 +1,11 @@
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.log
+.vscode/
+
+# Optional: uncomment the line below if you want a tiny ~35 KB deploy
+# (app only, without uploading the 534 MB of local PDFs to GitHub)
+# prototype-a/track-b-app/books/

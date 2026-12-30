@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>EduCopy — Nepal Textbook Reader & Notes</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">E</span>
+        <span>EduCopy</span>
+      </div>
+
+      <div class="selectors">
+        <div class="field">
+          <label for="yearSelect">Year</label>
+          <select id="yearSelect"></select>
+        </div>
+        <div class="field">
+          <label for="classSelect">Class</label>
+          <select id="classSelect"></select>
+        </div>
+        <div class="field">
+          <label for="bookSelect">Book</label>
+          <select id="bookSelect"></select>
+        </div>
+        <div class="field">
+          <label for="lessonSelect">Lesson</label>
+          <select id="lessonSelect"></select>
+        </div>
+        <button id="addLessonBtn" class="btn sm" type="button" title="Add custom lesson name" style="align-self:flex-end;margin-bottom:3px;">+ Lesson</button>
+      </div>
+
+      <div class="top-actions">
+        <button id="libraryBtn" class="btn" type="button">Downloaded Books</button>
+        <button id="notesLinksBtn" class="btn" type="button">Class Notes</button>
+        <button id="focusBtn" class="btn" type="button">Focus Mode</button>
+      </div>
+    </header>
+
+    <div id="libraryBar" class="library-bar hidden">
+      <div class="library-label">Offline Books:</div>
+      <div class="segmented" style="margin-right:4px;">
+        <button id="libFilterClass" class="seg-btn active" type="button">This Class</button>
+        <button id="libFilterAll" class="seg-btn" type="button">All</button>
+      </div>
+      <div id="libraryChips" class="library-chips"></div>
+    </div>
+
+    <div id="notesLinksBar" class="library-bar hidden" style="background:#f6f1e4;">
+      <div class="library-label" style="color:#6c4f1d;">Free Nepal Class Notes:</div>
+      <div id="notesLinksChips" class="library-chips"></div>
+    </div>
+
+    <div class="modestrip">
+      <div class="segmented" role="tablist" aria-label="View mode">
+        <button class="seg-btn active" data-mode="split" type="button">Split</button>
+        <button class="seg-btn" data-mode="read" type="button">Book Only</button>
+        <button class="seg-btn" data-mode="notes" type="button">Notes Only</button>
+      </div>
+
+      <div class="top-actions">
+        <span id="selectionSummary" style="font-size:12px;color:var(--muted);"></span>
+        <button id="exitFocusBtn" class="btn sm focus-exit" type="button">Exit Focus</button>
+      </div>
+    </div>
+
+    <main id="workspace" class="workspace">
+      <!-- Left: Book / PDF Reader -->
+      <section class="pane book-pane">
+        <div class="pane-bar">
+          <div id="bookPaneTitle" class="pane-title">Book</div>
+          <div class="pane-tools">
+            <input id="pdfInput" type="file" accept="application/pdf" class="hidden" />
+            <button id="openPdfBtn" class="btn sm primary" type="button">Load PDF</button>
+            <button id="drawOverlayBtn" class="btn sm hidden" type="button">Draw on Book</button>
+            <button id="clearOverlayBtn" class="btn sm hidden" type="button">Clear Marks</button>
+            <button id="removePdfBtn" class="btn sm danger hidden" type="button">Remove PDF</button>
+          </div>
+        </div>
+
+        <div id="bookStage" class="book-stage">
+          <iframe id="pdfFrame" class="pdf-frame" title="Textbook PDF viewer"></iframe>
+          <canvas id="overlayCanvas" class="overlay-canvas"></canvas>
+
+          <div id="emptyBook" class="empty-book">
+            <div class="book-card">
+              <div id="bookMeta" class="book-meta"></div>
+              <h2 id="bookTitle"></h2>
+              <div id="bookNe" class="book-ne"></div>
+              <p>
+                Download this book once from an official Nepal portal below, then click
+                <strong>Load PDF</strong>. It saves offline on this device for your selected Year, Class, and Book.
+              </p>
+
+              <div class="book-actions">
+                <button id="openPdfCardBtn" class="btn primary" type="button">Load Downloaded PDF</button>
+              </div>
+
+              <div class="portal-label">Find Online (Live Nepal Portals)</div>
+              <div id="portalLinks" class="portal-links"></div>
+
+              <div class="portal-label">Ready Offline on This Device</div>
+              <div id="cardLibraryChips" class="library-chips"></div>
+
+              <form id="urlForm" class="url-box">
+                <input id="pdfUrlInput" type="url" placeholder="Or paste a direct PDF link (https://...)" />
+                <button class="btn sm" type="submit">Attach</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Handwritten Note Copy -->
+      <section class="pane notes-pane">
+        <div class="pane-bar">
+          <div id="notesPaneTitle" class="pane-title">Note Copy</div>
+          <div class="pane-tools">
+            <div class="tool-group" aria-label="Drawing tools">
+              <button id="penToolBtn" class="btn sm active" type="button">Pen</button>
+              <button id="eraserToolBtn" class="btn sm" type="button">Eraser</button>
+              <button class="swatch active" data-color="#1f242b" style="background:#1f242b;" title="Black ink" type="button"></button>
+              <button class="swatch" data-color="#1c4e9b" style="background:#1c4e9b;" title="Blue ink" type="button"></button>
+              <button class="swatch" data-color="#a53434" style="background:#a53434;" title="Red ink" type="button"></button>
+            </div>
+
+            <select id="paperSelect" style="height:26px;font-size:11px;padding:0 6px;">
+              <option value="lined">Lined</option>
+              <option value="grid">Grid</option>
+              <option value="blank">Blank</option>
+            </select>
+
+            <button id="stylusOnlyBtn" class="btn sm" type="button" title="Ignore finger touches to test palm rejection">Stylus Only: Off</button>
+            <button id="undoBtn" class="btn sm" type="button">Undo</button>
+            <button id="clearNoteBtn" class="btn sm danger" type="button">Clear</button>
+            <button id="exportPngBtn" class="btn sm" type="button">PNG</button>
+          </div>
+        </div>
+
+        <div id="notesStage" class="notes-stage">
+          <canvas id="notesCanvas" class="notes-canvas"></canvas>
+        </div>
+
+        <div class="notes-footer">
+          <div class="page-nav">
+            <button id="prevPageBtn" class="btn sm" type="button">&larr; Prev</button>
+            <span id="pageIndicator">Page 1 / 1</span>
+            <button id="nextPageBtn" class="btn sm" type="button">Next &rarr;</button>
+            <button id="addPageBtn" class="btn sm" type="button">+ Page</button>
+          </div>
+          <div id="saveStatus"><span class="status-dot"></span>Saved offline</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="catalog.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
