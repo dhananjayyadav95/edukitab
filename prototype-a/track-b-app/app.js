@@ -16,12 +16,13 @@
   const lessonSelect = document.getElementById("lessonSelect");
   const addLessonBtn = document.getElementById("addLessonBtn");
   const libraryBtn = document.getElementById("libraryBtn");
-  const libraryBar = document.getElementById("libraryBar");
+  const libraryCount = document.getElementById("libraryCount");
+  const libraryPopover = document.getElementById("libraryPopover");
   const libraryChips = document.getElementById("libraryChips");
   const libFilterClass = document.getElementById("libFilterClass");
   const libFilterAll = document.getElementById("libFilterAll");
   const notesLinksBtn = document.getElementById("notesLinksBtn");
-  const notesLinksBar = document.getElementById("notesLinksBar");
+  const notesLinksPopover = document.getElementById("notesLinksPopover");
   const notesLinksChips = document.getElementById("notesLinksChips");
   const cardLibraryChips = document.getElementById("cardLibraryChips");
   const focusBtn = document.getElementById("focusBtn");
@@ -74,7 +75,7 @@
   };
   let currentObjectUrl = null;
   let tool = "pen";
-  let inkColor = "#1f242b";
+  let inkColor = "#1f1b16";
   let paperStyle = "lined";
   let stylusOnly = false;
   let overlayDrawing = false;
@@ -228,7 +229,7 @@
   function populateBooks() {
     const list = window.BOOK_CATALOG[current.cls] || [];
     bookSelect.innerHTML = list
-      .map((b) => `<option value="${b.id}">${b.localPdf ? "● " : ""}${b.name} (${b.medium})</option>`)
+      .map((b) => `<option value="${b.id}">${b.name} (${b.medium})</option>`)
       .join("");
     if (!list.some((b) => b.id === current.bookId)) {
       current.bookId = list[0].id;
@@ -254,9 +255,9 @@
       : [];
     portalLinks.innerHTML = portals.map(
       (p) => `
-        <a class="btn" href="${p.url}" target="_blank" rel="noopener noreferrer" style="flex-direction:column;height:auto;padding:8px 10px;align-items:flex-start;gap:1px;">
-          <span style="font-size:12px;font-weight:700;">${p.name}</span>
-          <span style="font-size:11px;font-weight:400;color:var(--muted);">${p.sub}</span>
+        <a class="portal-card" href="${p.url}" target="_blank" rel="noopener noreferrer">
+          <span class="portal-card-name">${p.name}</span>
+          <span class="portal-card-sub">${p.sub}</span>
         </a>
       `
     ).join("");
@@ -309,46 +310,76 @@
     if (!notesLinksChips) return;
     notesLinksChips.innerHTML = (window.NOTES_PORTALS || [])
       .map(
-        (n) => `<a class="book-chip" href="${n.url}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border-color:#d8c8a2;">${n.name} <span style="font-weight:400;color:var(--muted);">· ${n.sub}</span></a>`
+        (n) => `
+          <a class="pop-item" href="${n.url}" target="_blank" rel="noopener noreferrer">
+            <span class="pop-link-text">
+              <span class="pop-link-title">${n.name}</span>
+              <span class="pop-link-desc">${n.sub}</span>
+            </span>
+          </a>`
       )
       .join("");
   }
 
+  function closePopovers() {
+    libraryPopover.classList.add("hidden");
+    notesLinksPopover.classList.add("hidden");
+    libraryBtn.classList.remove("active");
+    notesLinksBtn.classList.remove("active");
+    libraryBtn.setAttribute("aria-expanded", "false");
+    notesLinksBtn.setAttribute("aria-expanded", "false");
+  }
+
   async function renderDownloadedLibrary() {
     const items = await getAvailableBooks();
-    libraryBtn.textContent = `Downloaded Books (${items.length})`;
+    if (libraryCount) libraryCount.textContent = String(items.length);
     const filtered = libraryShowAll ? items : items.filter((it) => it.cls === current.cls);
-    const makeHtml = (list) => {
-      if (!list.length) {
-        return `<span style="font-size:11px;color:var(--muted);">No offline PDFs for Class ${current.cls} yet. Switch to All or click Load PDF.</span>`;
-      }
-      return list
-        .map((it) => {
-          const isActive = it.cls === current.cls && it.bookId === current.bookId;
-          return `<button type="button" class="book-chip ${isActive ? "active" : ""}" data-year="${it.year}" data-cls="${it.cls}" data-book="${it.bookId}">${libraryShowAll ? `C${it.cls} · ` : ""}${it.label.replace(/^Class \d+ · /, "")}</button>`;
-        })
-        .join("");
-    };
-    libraryChips.innerHTML = makeHtml(filtered);
-    if (cardLibraryChips) cardLibraryChips.innerHTML = makeHtml(filtered.length ? filtered : items.slice(0, 8));
 
-    const bind = (container) => {
-      container.querySelectorAll(".book-chip").forEach((chip) => {
-        chip.addEventListener("click", () => {
-          current.year = chip.dataset.year;
-          current.cls = chip.dataset.cls;
-          current.bookId = chip.dataset.book;
+    const bind = (container, selector) => {
+      container.querySelectorAll(selector).forEach((el) => {
+        el.addEventListener("click", () => {
+          current.year = el.dataset.year;
+          current.cls = el.dataset.cls;
+          current.bookId = el.dataset.book;
           current.page = 1;
           yearSelect.value = current.year;
           classSelect.value = current.cls;
           populateBooks();
           populateLessons();
+          closePopovers();
           refreshAll();
         });
       });
     };
-    bind(libraryChips);
-    if (cardLibraryChips) bind(cardLibraryChips);
+
+    if (!filtered.length) {
+      libraryChips.innerHTML = `<div class="empty-note">No offline PDFs for Class ${current.cls} yet. Switch to All or load a PDF.</div>`;
+    } else {
+      libraryChips.innerHTML = filtered
+        .map((it) => {
+          const isActive = it.cls === current.cls && it.bookId === current.bookId;
+          const cleanName = it.label.replace(/^Class \d+ · /, "");
+          return `<button type="button" class="pop-item ${isActive ? "active" : ""}" data-year="${it.year}" data-cls="${it.cls}" data-book="${it.bookId}"><span>${cleanName}</span><span class="pop-item-sub">Class ${it.cls}</span></button>`;
+        })
+        .join("");
+      bind(libraryChips, ".pop-item");
+    }
+
+    if (cardLibraryChips) {
+      const classOnly = items.filter((it) => it.cls === current.cls);
+      const cardList = classOnly.length ? classOnly.slice(0, 6) : items.slice(0, 4);
+      cardLibraryChips.innerHTML = cardList
+        .map((it) => {
+          const cleanName = it.label.replace(/^Class \d+ · /, "");
+          return `<button type="button" class="book-chip" data-year="${it.year}" data-cls="${it.cls}" data-book="${it.bookId}">${classOnly.length ? "" : `C${it.cls} · `}${cleanName}</button>`;
+        })
+        .join("");
+      bind(cardLibraryChips, ".book-chip");
+    }
+  }
+
+  function pad2(n) {
+    return String(n).padStart(2, "0");
   }
 
   function updateHeaders() {
@@ -357,10 +388,10 @@
     bookTitle.textContent = book.name;
     bookNe.textContent = book.ne || "";
     bookPaneTitle.textContent = `${book.name} — ${current.lesson}`;
-    notesPaneTitle.textContent = `Note Copy`;
+    notesPaneTitle.textContent = "My copy";
     selectionSummary.textContent = `${current.year} · Class ${current.cls} · ${book.name} · ${current.lesson}`;
     const total = getPageCount();
-    pageIndicator.textContent = `Page ${current.page} / ${total}`;
+    pageIndicator.textContent = `Page ${pad2(current.page)} / ${pad2(total)}`;
     prevPageBtn.disabled = current.page <= 1;
     nextPageBtn.disabled = current.page >= total;
   }
@@ -424,7 +455,8 @@
     overlayDrawing = enabled;
     overlayCanvas.classList.toggle("drawing", enabled);
     drawOverlayBtn.classList.toggle("active", enabled);
-    drawOverlayBtn.textContent = enabled ? "Drawing On (Click to Scroll)" : "Draw on Book";
+    const label = drawOverlayBtn.querySelector("span");
+    if (label) label.textContent = enabled ? "Annotating" : "Annotate";
   }
 
   // Canvas helpers
@@ -438,11 +470,11 @@
   }
 
   function drawPaperBackground(ctx, w, h) {
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = "#fdfbf7";
     ctx.fillRect(0, 0, w, h);
 
     if (paperStyle === "lined") {
-      const gap = 30;
+      const gap = 32;
       ctx.strokeStyle = "#d5deea";
       ctx.lineWidth = 1;
       for (let y = gap * 2; y < h; y += gap) {
@@ -451,15 +483,25 @@
         ctx.lineTo(w, y + 0.5);
         ctx.stroke();
       }
-      // Subtle red margin line like a Nepali school copy
-      ctx.strokeStyle = "#e2a29a";
+      // Signature Nepali exercise-copy header double rule + red margin
+      ctx.strokeStyle = "#cf8a82";
       ctx.beginPath();
-      ctx.moveTo(42.5, 0);
-      ctx.lineTo(42.5, h);
+      ctx.moveTo(0, 44.5);
+      ctx.lineTo(w, 44.5);
+      ctx.moveTo(0, 48.5);
+      ctx.lineTo(w, 48.5);
+      ctx.moveTo(44.5, 0);
+      ctx.lineTo(44.5, h);
       ctx.stroke();
+      ctx.fillStyle = "#756c60";
+      ctx.font = "11px 'IBM Plex Mono', ui-monospace, monospace";
+      ctx.fillText(`Class ${current.cls} · ${current.lesson}`, 56, 30);
+      ctx.textAlign = "right";
+      ctx.fillText(`P. ${pad2(current.page)}`, w - 16, 30);
+      ctx.textAlign = "left";
     } else if (paperStyle === "grid") {
       const gap = 24;
-      ctx.strokeStyle = "#e1e5ec";
+      ctx.strokeStyle = "#e6e0d5";
       ctx.lineWidth = 1;
       for (let x = gap; x < w; x += gap) {
         ctx.beginPath();
@@ -487,7 +529,7 @@
         ctx.globalCompositeOperation = s.overlay ? "destination-out" : "source-over";
         ctx.lineWidth = s.width || 18;
       } else {
-        ctx.strokeStyle = s.color || "#1f242b";
+        ctx.strokeStyle = s.color || "#1f1b16";
         ctx.globalCompositeOperation = "source-over";
         ctx.lineWidth = s.width || 2.2;
       }
@@ -631,16 +673,34 @@
     await renderDownloadedLibrary();
   }
 
-  libraryBtn.addEventListener("click", () => {
-    libraryBar.classList.toggle("hidden");
-    libraryBtn.classList.toggle("active", !libraryBar.classList.contains("hidden"));
-    requestAnimationFrame(resizeCanvases);
+  libraryBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const opening = libraryPopover.classList.contains("hidden");
+    closePopovers();
+    if (opening) {
+      libraryPopover.classList.remove("hidden");
+      libraryBtn.classList.add("active");
+      libraryBtn.setAttribute("aria-expanded", "true");
+    }
   });
 
-  notesLinksBtn.addEventListener("click", () => {
-    notesLinksBar.classList.toggle("hidden");
-    notesLinksBtn.classList.toggle("active", !notesLinksBar.classList.contains("hidden"));
-    requestAnimationFrame(resizeCanvases);
+  notesLinksBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const opening = notesLinksPopover.classList.contains("hidden");
+    closePopovers();
+    if (opening) {
+      notesLinksPopover.classList.remove("hidden");
+      notesLinksBtn.classList.add("active");
+      notesLinksBtn.setAttribute("aria-expanded", "true");
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".popover-anchor")) closePopovers();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closePopovers();
   });
 
   libFilterClass.addEventListener("click", () => {
@@ -696,11 +756,15 @@
     refreshAll();
   });
 
-  // View modes & Focus
-  document.querySelectorAll(".seg-btn").forEach((btn) => {
+  // View modes & Focus (scoped to [data-mode] so library filter stays independent)
+  document.querySelectorAll(".seg-btn[data-mode]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".seg-btn[data-mode]").forEach((b) => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
       btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
       const mode = btn.dataset.mode;
       workspaceEl.classList.remove("mode-read", "mode-notes");
       if (mode === "read") workspaceEl.classList.add("mode-read");
@@ -801,7 +865,8 @@
   stylusOnlyBtn.addEventListener("click", () => {
     stylusOnly = !stylusOnly;
     stylusOnlyBtn.classList.toggle("active", stylusOnly);
-    stylusOnlyBtn.textContent = `Stylus Only: ${stylusOnly ? "On" : "Off"}`;
+    stylusOnlyBtn.setAttribute("aria-pressed", String(stylusOnly));
+    stylusOnlyBtn.textContent = stylusOnly ? "Stylus on" : "Stylus only";
   });
 
   undoBtn.addEventListener("click", () => {

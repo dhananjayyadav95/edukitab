@@ -2,83 +2,120 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>EduCopy — Nepal Textbook Reader & Notes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EduCopy — Nepal textbook reader &amp; digital copy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div id="app" class="app">
     <header class="topbar">
-      <div class="brand">
-        <span class="brand-mark">E</span>
-        <span>EduCopy</span>
+      <div class="brand" aria-label="EduCopy">
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="6" fill="#1f5a46" />
+          <path d="M8 7.5h8M8 11.5h8M8 15.5h5" stroke="#fdfbf7" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">EduCopy</span>
       </div>
 
-      <div class="selectors">
-        <div class="field">
-          <label for="yearSelect">Year</label>
+      <div class="selectors" role="group" aria-label="Book selection">
+        <label class="field">
+          <span>Year</span>
           <select id="yearSelect"></select>
-        </div>
-        <div class="field">
-          <label for="classSelect">Class</label>
+        </label>
+        <label class="field">
+          <span>Class</span>
           <select id="classSelect"></select>
-        </div>
-        <div class="field">
-          <label for="bookSelect">Book</label>
+        </label>
+        <label class="field field-wide">
+          <span>Book</span>
           <select id="bookSelect"></select>
-        </div>
-        <div class="field">
-          <label for="lessonSelect">Lesson</label>
+        </label>
+        <label class="field field-lesson">
+          <span>Lesson</span>
           <select id="lessonSelect"></select>
-        </div>
-        <button id="addLessonBtn" class="btn sm" type="button" title="Add custom lesson name" style="align-self:flex-end;margin-bottom:3px;">+ Lesson</button>
+        </label>
+        <button id="addLessonBtn" class="btn icon-btn" type="button" title="Add custom lesson" aria-label="Add custom lesson">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
       </div>
 
       <div class="top-actions">
-        <button id="libraryBtn" class="btn" type="button">Downloaded Books</button>
-        <button id="notesLinksBtn" class="btn" type="button">Class Notes</button>
-        <button id="focusBtn" class="btn" type="button">Focus Mode</button>
+        <div class="popover-anchor">
+          <button id="libraryBtn" class="btn" type="button" aria-expanded="false" aria-controls="libraryPopover">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Library</span>
+            <span id="libraryCount" class="count-meta">0</span>
+          </button>
+
+          <div id="libraryPopover" class="popover hidden" role="dialog" aria-label="Offline library">
+            <div class="popover-head">
+              <span class="popover-title">Offline library</span>
+              <div class="segmented segmented-sm" role="group" aria-label="Filter library">
+                <button id="libFilterClass" class="seg-btn active" type="button">This class</button>
+                <button id="libFilterAll" class="seg-btn" type="button">All</button>
+              </div>
+            </div>
+            <div id="libraryChips" class="popover-list"></div>
+          </div>
+        </div>
+
+        <div class="popover-anchor">
+          <button id="notesLinksBtn" class="btn" type="button" aria-expanded="false" aria-controls="notesLinksPopover">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>Study links</span>
+          </button>
+
+          <div id="notesLinksPopover" class="popover hidden" role="dialog" aria-label="Free Nepal study links">
+            <div class="popover-head">
+              <span class="popover-title">Free Nepal study portals</span>
+            </div>
+            <div id="notesLinksChips" class="popover-links"></div>
+          </div>
+        </div>
+
+        <button id="focusBtn" class="btn" type="button" title="Distraction-free focus mode">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          <span>Focus</span>
+        </button>
       </div>
     </header>
 
-    <div id="libraryBar" class="library-bar hidden">
-      <div class="library-label">Offline Books:</div>
-      <div class="segmented" style="margin-right:4px;">
-        <button id="libFilterClass" class="seg-btn active" type="button">This Class</button>
-        <button id="libFilterAll" class="seg-btn" type="button">All</button>
-      </div>
-      <div id="libraryChips" class="library-chips"></div>
-    </div>
-
-    <div id="notesLinksBar" class="library-bar hidden" style="background:#f6f1e4;">
-      <div class="library-label" style="color:#6c4f1d;">Free Nepal Class Notes:</div>
-      <div id="notesLinksChips" class="library-chips"></div>
-    </div>
-
     <div class="modestrip">
-      <div class="segmented" role="tablist" aria-label="View mode">
-        <button class="seg-btn active" data-mode="split" type="button">Split</button>
-        <button class="seg-btn" data-mode="read" type="button">Book Only</button>
-        <button class="seg-btn" data-mode="notes" type="button">Notes Only</button>
+      <div class="segmented" role="tablist" aria-label="Workspace view">
+        <button class="seg-btn active" data-mode="split" role="tab" aria-selected="true" type="button">Split</button>
+        <button class="seg-btn" data-mode="read" role="tab" aria-selected="false" type="button">Book</button>
+        <button class="seg-btn" data-mode="notes" role="tab" aria-selected="false" type="button">Copy</button>
       </div>
 
-      <div class="top-actions">
-        <span id="selectionSummary" style="font-size:12px;color:var(--muted);"></span>
-        <button id="exitFocusBtn" class="btn sm focus-exit" type="button">Exit Focus</button>
+      <div class="mode-meta">
+        <span id="selectionSummary" class="breadcrumb"></span>
+        <button id="exitFocusBtn" class="btn btn-sm focus-exit" type="button">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+          <span>Exit focus</span>
+        </button>
       </div>
     </div>
 
     <main id="workspace" class="workspace">
-      <!-- Left: Book / PDF Reader -->
-      <section class="pane book-pane">
+      <!-- Left: Textbook Reader -->
+      <section class="pane book-pane" aria-label="Textbook reader">
         <div class="pane-bar">
           <div id="bookPaneTitle" class="pane-title">Book</div>
           <div class="pane-tools">
             <input id="pdfInput" type="file" accept="application/pdf" class="hidden" />
-            <button id="openPdfBtn" class="btn sm primary" type="button">Load PDF</button>
-            <button id="drawOverlayBtn" class="btn sm hidden" type="button">Draw on Book</button>
-            <button id="clearOverlayBtn" class="btn sm hidden" type="button">Clear Marks</button>
-            <button id="removePdfBtn" class="btn sm danger hidden" type="button">Remove PDF</button>
+            <button id="openPdfBtn" class="btn btn-sm primary" type="button">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Load PDF</span>
+            </button>
+            <button id="drawOverlayBtn" class="btn btn-sm hidden" type="button">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>Annotate</span>
+            </button>
+            <button id="clearOverlayBtn" class="btn btn-sm hidden" type="button" title="Clear book marks">Clear marks</button>
+            <button id="removePdfBtn" class="btn btn-sm danger hidden" type="button">Remove</button>
           </div>
         </div>
 
@@ -91,53 +128,74 @@
               <div id="bookMeta" class="book-meta"></div>
               <h2 id="bookTitle"></h2>
               <div id="bookNe" class="book-ne"></div>
-              <p>
-                Download this book once from an official Nepal portal below, then click
-                <strong>Load PDF</strong>. It saves offline on this device for your selected Year, Class, and Book.
+              <p class="book-desc">
+                Download this textbook once from a Nepal portal below, then attach the PDF to keep it saved offline on this device.
               </p>
 
               <div class="book-actions">
-                <button id="openPdfCardBtn" class="btn primary" type="button">Load Downloaded PDF</button>
+                <button id="openPdfCardBtn" class="btn btn-lg primary" type="button">
+                  <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>Load PDF</span>
+                </button>
               </div>
 
-              <div class="portal-label">Find Online (Live Nepal Portals)</div>
-              <div id="portalLinks" class="portal-links"></div>
+              <div class="section-group">
+                <div class="section-label">Find online</div>
+                <div id="portalLinks" class="portal-links"></div>
+              </div>
 
-              <div class="portal-label">Ready Offline on This Device</div>
-              <div id="cardLibraryChips" class="library-chips"></div>
+              <div class="section-group">
+                <div class="section-label">Available offline on this device</div>
+                <div id="cardLibraryChips" class="chip-grid"></div>
+              </div>
 
               <form id="urlForm" class="url-box">
-                <input id="pdfUrlInput" type="url" placeholder="Or paste a direct PDF link (https://...)" />
-                <button class="btn sm" type="submit">Attach</button>
+                <input id="pdfUrlInput" type="url" placeholder="Paste PDF link" aria-label="Direct PDF URL" />
+                <button class="btn" type="submit">Attach</button>
               </form>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Right: Handwritten Note Copy -->
-      <section class="pane notes-pane">
+      <!-- Right: Handwritten Exercise Copy -->
+      <section class="pane notes-pane" aria-label="Digital exercise copy">
         <div class="pane-bar">
-          <div id="notesPaneTitle" class="pane-title">Note Copy</div>
+          <div id="notesPaneTitle" class="pane-title">My copy</div>
           <div class="pane-tools">
-            <div class="tool-group" aria-label="Drawing tools">
-              <button id="penToolBtn" class="btn sm active" type="button">Pen</button>
-              <button id="eraserToolBtn" class="btn sm" type="button">Eraser</button>
-              <button class="swatch active" data-color="#1f242b" style="background:#1f242b;" title="Black ink" type="button"></button>
-              <button class="swatch" data-color="#1c4e9b" style="background:#1c4e9b;" title="Blue ink" type="button"></button>
-              <button class="swatch" data-color="#a53434" style="background:#a53434;" title="Red ink" type="button"></button>
+            <div class="tool-group" role="group" aria-label="Writing tools">
+              <button id="penToolBtn" class="btn btn-sm active" type="button" title="Pen">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                <span>Pen</span>
+              </button>
+              <button id="eraserToolBtn" class="btn btn-sm" type="button" title="Eraser">
+                <svg class="ico" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+                <span>Eraser</span>
+              </button>
+              <span class="tool-sep" aria-hidden="true"></span>
+              <button class="swatch active" data-color="#1f1b16" style="background:#1f1b16;" title="Black ink" aria-label="Black ink" type="button"></button>
+              <button class="swatch" data-color="#1d4ed8" style="background:#1d4ed8;" title="Blue ink" aria-label="Blue ink" type="button"></button>
+              <button class="swatch" data-color="#b42318" style="background:#b42318;" title="Red ink" aria-label="Red ink" type="button"></button>
             </div>
 
-            <select id="paperSelect" style="height:26px;font-size:11px;padding:0 6px;">
+            <select id="paperSelect" class="select-sm" aria-label="Paper style">
               <option value="lined">Lined</option>
               <option value="grid">Grid</option>
               <option value="blank">Blank</option>
             </select>
 
-            <button id="stylusOnlyBtn" class="btn sm" type="button" title="Ignore finger touches to test palm rejection">Stylus Only: Off</button>
-            <button id="undoBtn" class="btn sm" type="button">Undo</button>
-            <button id="clearNoteBtn" class="btn sm danger" type="button">Clear</button>
-            <button id="exportPngBtn" class="btn sm" type="button">PNG</button>
+            <button id="stylusOnlyBtn" class="btn btn-sm" type="button" title="Ignore finger touches to test palm rejection">Stylus only</button>
+
+            <button id="undoBtn" class="btn btn-sm icon-btn-sm" type="button" title="Undo last stroke" aria-label="Undo">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            </button>
+            <button id="clearNoteBtn" class="btn btn-sm icon-btn-sm danger" type="button" title="Clear page" aria-label="Clear page">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            </button>
+            <button id="exportPngBtn" class="btn btn-sm" type="button" title="Export page as PNG">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>PNG</span>
+            </button>
           </div>
         </div>
 
@@ -147,12 +205,19 @@
 
         <div class="notes-footer">
           <div class="page-nav">
-            <button id="prevPageBtn" class="btn sm" type="button">&larr; Prev</button>
-            <span id="pageIndicator">Page 1 / 1</span>
-            <button id="nextPageBtn" class="btn sm" type="button">Next &rarr;</button>
-            <button id="addPageBtn" class="btn sm" type="button">+ Page</button>
+            <button id="prevPageBtn" class="btn btn-sm icon-btn-sm" type="button" aria-label="Previous page">
+              <svg class="ico" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <span id="pageIndicator" class="page-stamp">Page 01 / 01</span>
+            <button id="nextPageBtn" class="btn btn-sm icon-btn-sm" type="button" aria-label="Next page">
+              <svg class="ico" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <button id="addPageBtn" class="btn btn-sm" type="button">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Page</span>
+            </button>
           </div>
-          <div id="saveStatus"><span class="status-dot"></span>Saved offline</div>
+          <div id="saveStatus" class="save-status"><span class="status-dot"></span>Saved offline</div>
         </div>
       </section>
     </main>
